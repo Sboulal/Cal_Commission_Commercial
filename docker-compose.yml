@@ -1,0 +1,40 @@
+services:
+  cal_commission_app:
+    build:
+      context: /home/sabou_sb/Cal_Commission_Comm/cal_commission_back
+      dockerfile: dockerfile
+    container_name: cal_commission_app
+    command: php -d memory_limit=-1 artisan serve --host=0.0.0.0 --port=8000
+    restart: unless-stopped
+    ports:
+      - "8103:8000"
+    volumes:
+      - /home/sabou_sb/Cal_Commission_Comm/cal_commission_back:/var/www
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres-core
+      DB_PORT: 5432
+      DB_DATABASE: cal_commission_db
+      DB_USERNAME: cal_commission_user
+      DB_PASSWORD: salma123
+    networks:
+      - nomadecloud-net
+
+  cal_commission_front:
+    build:
+      context: /home/sabou_sb/Cal_Commission_Comm/cal_commission_front
+      dockerfile: dockerfile
+    container_name: cal_commission_front
+    restart: unless-stopped
+    ports:
+      - "8104:80"
+    depends_on:
+      - cal_commission_app
+    networks:
+      - nomadecloud-net
+
+networks:
+  nomadecloud-net:
+    external: true
