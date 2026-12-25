@@ -1,0 +1,156 @@
+<section class="salespeople-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Gestion des commerciaux</h1>
+      <p class="page-subtitle">
+        Gérez les fiches commerciaux, dates d'entrée, statuts et règles de rémunération affectées.
+      </p>
+    </div>
+
+    <button type="button" class="btn-secondary" (click)="loadSalespeople()" [disabled]="isLoading()">
+      Actualiser
+    </button>
+  </header>
+
+  @if (successMessage()) {
+    <div class="alert-success">{{ successMessage() }}</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert-error">{{ errorMessage() }}</div>
+  }
+
+  <!-- Formulaire Création / Modification -->
+  <section class="panel-card">
+    <div class="panel-top">
+      <h2 class="panel-title">
+        {{ editingId() ? 'Modifier la fiche commercial' : 'Ajouter un commercial' }}
+      </h2>
+      @if (editingId()) {
+        <button type="button" class="btn-ghost-sm" (click)="cancelEdit()">Annuler édition</button>
+      }
+    </div>
+
+    <form [formGroup]="salespersonForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="code">Code</label>
+          <input id="code" type="text" formControlName="code" placeholder="ex: COM-03" />
+        </div>
+
+        <div class="form-field">
+          <label for="full_name">Nom complet</label>
+          <input id="full_name" type="text" formControlName="full_name" placeholder="Prénom et Nom" />
+        </div>
+
+        <div class="form-field">
+          <label for="phone">Téléphone</label>
+          <input id="phone" type="text" formControlName="phone" placeholder="+212 6..." />
+        </div>
+
+        <div class="form-field">
+          <label for="hired_at">Date d'entrée</label>
+          <input id="hired_at" type="date" formControlName="hired_at" />
+        </div>
+
+        <div class="form-field">
+          <label for="status">Statut</label>
+          <select id="status" formControlName="status">
+            <option value="active">Actif</option>
+            <option value="inactive">Inactif</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <span class="hint-text">
+          Les règles spécifiques à un commercial se configurent dans « Règles commission ».
+        </span>
+
+        <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Enregistrement...' : editingId() ? 'Mettre à jour' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Liste & Filtres -->
+  <section class="panel-card">
+    <div class="panel-top">
+      <h2 class="panel-title">Équipe commerciale</h2>
+
+      <div class="filters-row">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="loadSalespeople()"
+          placeholder="Rechercher code, nom, tél..."
+        />
+
+        <select [(ngModel)]="filterStatus" (change)="loadSalespeople()">
+          <option value="">Tous statuts</option>
+          <option value="active">Actif</option>
+          <option value="inactive">Inactif</option>
+        </select>
+      </div>
+    </div>
+
+    @if (salespeople().length) {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Commercial</th>
+              <th>Téléphone</th>
+              <th>Date d'entrée</th>
+              <th>Règles dédiées</th>
+              <th>Ventes</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sp of salespeople(); track sp.id) {
+              <tr>
+                <td><span class="badge-pill">{{ sp.code }}</span></td>
+                <td>
+                  <div class="person">
+                    <span class="avatar">{{ (sp.full_name || 'C').charAt(0) }}</span>
+                    <div>
+                      <div class="cell-strong">{{ sp.full_name }}</div>
+                      @if (sp.user_email) {
+                        <div class="sub-note">{{ sp.user_email }}</div>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td>{{ sp.phone || '—' }}</td>
+                <td>{{ sp.hired_at || '—' }}</td>
+                <td>
+                  @if (sp.assigned_rules?.length) {
+                    {{ sp.assigned_rules?.join(', ') }}
+                  } @else {
+                    <span class="muted-text">Règles générales / produits</span>
+                  }
+                </td>
+                <td class="cell-strong">{{ sp.sales_count ?? 0 }}</td>
+                <td>
+                  <span class="status-badge" [class.is-inactive]="sp.status !== 'active'">
+                    {{ sp.status === 'active' ? 'Actif' : 'Inactif' }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" class="btn-edit-sm" (click)="startEdit(sp)">Modifier</button>
+                  <button type="button" class="btn-del-sm" (click)="deleteSalesperson(sp.id)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty-state">Aucun commercial trouvé.</p>
+    }
+  </section>
+</section>

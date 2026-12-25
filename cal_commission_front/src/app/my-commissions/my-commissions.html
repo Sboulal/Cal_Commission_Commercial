@@ -1,0 +1,119 @@
+<section class="my-commissions-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Mes commissions</h1>
+      <p class="page-subtitle">
+        Suivez le détail de vos ventes, commissions calculées et montants validés par période.
+      </p>
+    </div>
+
+    <button type="button" class="btn-secondary" (click)="loadMyCommissions()" [disabled]="isLoading()">
+      Actualiser
+    </button>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="alert-error">{{ errorMessage() }}</div>
+  }
+
+  @if (infoMessage()) {
+    <div class="alert-info">{{ infoMessage() }}</div>
+  }
+
+  <!-- Filtres -->
+  <section class="filters-bar">
+    <div class="filter-field">
+      <label for="periodFilter">Période</label>
+      <select id="periodFilter" [(ngModel)]="selectedPeriodId" (change)="loadMyCommissions()">
+        <option value="">Toutes les périodes</option>
+        @for (p of periods(); track p.id) {
+          <option [value]="p.id">{{ p.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="statusFilter">État de validation</label>
+      <select id="statusFilter" [(ngModel)]="validationStatus" (change)="loadMyCommissions()">
+        <option value="">Tous états</option>
+        <option value="validated">Validées</option>
+        <option value="pending">En attente</option>
+      </select>
+    </div>
+
+    <button type="button" class="btn-ghost" (click)="resetFilters()">Réinitialiser</button>
+  </section>
+
+  <!-- KPI -->
+  <div class="kpi-grid">
+    <article class="kpi-card">
+      <span class="kpi-label">CA HT généré</span>
+      <strong class="kpi-value">{{ summary().ca_ht | number: '1.2-2' }} <small>DH</small></strong>
+      <span class="kpi-tag tag-violet">Ventes actives</span>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">Commissions cumulées</span>
+      <strong class="kpi-value">{{ summary().commissions_total | number: '1.2-2' }} <small>DH</small></strong>
+      <span class="kpi-tag tag-blue">Calculées</span>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">Commissions validées</span>
+      <strong class="kpi-value">{{ summary().commissions_validated | number: '1.2-2' }} <small>DH</small></strong>
+      <span class="kpi-tag tag-teal">Prêtes paie</span>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">En attente de validation</span>
+      <strong class="kpi-value">{{ summary().commissions_pending | number: '1.2-2' }} <small>DH</small></strong>
+      <span class="kpi-tag tag-orange">Période ouverte</span>
+    </article>
+  </div>
+
+  <!-- Détail par vente -->
+  <section class="panel-card">
+    <div class="panel-top">
+      <h2 class="panel-title">Détail de mes ventes &amp; commissions</h2>
+    </div>
+
+    @if (items().length) {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Période</th>
+              <th>Facture</th>
+              <th>Client</th>
+              <th>Produit</th>
+              <th>Total HT</th>
+              <th>Commission</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of items(); track row.id) {
+              <tr>
+                <td>{{ row.sale_date }}</td>
+                <td><span class="badge-pill">{{ row.period_label }}</span></td>
+                <td>{{ row.invoice_ref || '—' }}</td>
+                <td class="cell-strong">{{ row.client_name }}</td>
+                <td>{{ row.product_name }}</td>
+                <td>{{ row.total_ht | number: '1.2-2' }} DH</td>
+                <td class="cell-strong commission-val">{{ row.commission_amount | number: '1.2-2' }} DH</td>
+                <td>
+                  <span class="status-badge" [class.is-validated]="row.is_validated">
+                    {{ row.is_validated ? 'Validée' : 'En attente' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty-state">Aucune commission trouvée pour cette sélection.</p>
+    }
+  </section>
+</section>

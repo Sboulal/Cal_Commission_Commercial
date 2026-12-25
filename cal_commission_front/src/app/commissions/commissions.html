@@ -1,0 +1,136 @@
+<section class="validation-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Validation &amp; paie</h1>
+      <p class="page-subtitle">
+        Contrôlez les commissions mensuelles, validez la période et exportez l'état de paie.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="recalculatePeriod()"
+        [disabled]="isBusy() || !selectedPeriod() || selectedPeriod()?.is_validated"
+      >
+        Recalculer
+      </button>
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="exportPayrollCsv()"
+        [disabled]="!rows().length"
+      >
+        Export paie CSV
+      </button>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="validatePeriod()"
+        [disabled]="isBusy() || !selectedPeriod() || selectedPeriod()?.is_validated"
+      >
+        {{ selectedPeriod()?.is_validated ? 'Période validée' : 'Valider le mois' }}
+      </button>
+    </div>
+  </header>
+
+  @if (successMessage()) {
+    <div class="alert-success">{{ successMessage() }}</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert-error">{{ errorMessage() }}</div>
+  }
+
+  <!-- Sélecteur de période -->
+  <section class="panel-card period-bar">
+    <div class="period-select-wrap">
+      <label for="periodSelect">Période mensuelle</label>
+      <select id="periodSelect" [(ngModel)]="selectedPeriodId" (change)="loadValidation()">
+        @for (p of periods(); track p.id) {
+          <option [value]="p.id">
+            {{ p.label }} ({{ p.is_validated ? 'Validée' : 'Ouverte' }})
+          </option>
+        }
+      </select>
+    </div>
+
+    @if (selectedPeriod(); as p) {
+      <div class="period-meta">
+        <span class="status-badge" [class.is-validated]="p.is_validated">
+          {{ p.is_validated ? 'Validée — Historique figé' : 'En cours de calcul' }}
+        </span>
+      </div>
+    }
+  </section>
+
+  <!-- Totaux -->
+  <div class="kpi-grid">
+    <article class="kpi-card">
+      <span class="kpi-label">CA HT période</span>
+      <strong class="kpi-value">{{ totals().ca_ht | number: '1.2-2' }} <small>DH</small></strong>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">Commissions calculées</span>
+      <strong class="kpi-value">{{ totals().commissions_calculees | number: '1.2-2' }} <small>DH</small></strong>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">Primes objectifs</span>
+      <strong class="kpi-value">{{ totals().primes | number: '1.2-2' }} <small>DH</small></strong>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">Total à verser (Paie)</span>
+      <strong class="kpi-value total-highlight">{{ totals().total_a_payer | number: '1.2-2' }} <small>DH</small></strong>
+    </article>
+  </div>
+
+  <!-- Tableau détaillé par commercial -->
+  <section class="panel-card">
+    <div class="panel-top">
+      <h2 class="panel-title">Détail par commercial</h2>
+    </div>
+
+    @if (rows().length) {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Commercial</th>
+              <th>Ventes</th>
+              <th>CA HT</th>
+              <th>Commission</th>
+              <th>Prime</th>
+              <th>Total à verser</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.salesperson_id) {
+              <tr>
+                <td class="cell-strong">{{ row.salesperson_name }}</td>
+                <td>{{ row.sales_count }}</td>
+                <td>{{ row.ca_ht | number: '1.2-2' }} DH</td>
+                <td class="cell-strong">{{ row.commission_amount | number: '1.2-2' }} DH</td>
+                <td>{{ row.bonus_amount | number: '1.2-2' }} DH</td>
+                <td class="cell-strong total-highlight">{{ row.total_payable | number: '1.2-2' }} DH</td>
+                <td>
+                  <span class="status-badge" [class.is-validated]="row.status === 'validated'">
+                    {{ row.status === 'validated' ? 'Validée' : 'Calculée' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty-state">Aucune vente enregistrée sur cette période.</p>
+    }
+  </section>
+</section>

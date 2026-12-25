@@ -1,0 +1,128 @@
+<div class="auth-page">
+  <aside class="auth-visual" aria-hidden="true">
+    <div class="auth-brand">
+      <img
+        src="/images/calcul-commercial-logo.webp"
+        alt="CalculCommercial"
+        class="auth-brand__logo"
+      />
+      <span class="auth-brand__text">CalculCommercial</span>
+    </div>
+
+    <img
+      src="/images/login-illustration.jpg.webp"
+      alt="CalculCommercial - Gestion intelligente des commissions"
+      class="auth-visual__img"
+    />
+  </aside>
+
+  <main class="auth-panel">
+    <section class="auth-card">
+      <header class="auth-header">
+        <h1 class="auth-title">Créer un compte</h1>
+        <p class="auth-subtitle">
+          Rejoignez votre espace de suivi et calcul des commissions
+        </p>
+      </header>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+        <div class="field-group">
+          <label for="name" class="field-label">NOM COMPLET</label>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            placeholder="Youssef El Amrani"
+            autocomplete="name"
+            class="field-input"
+            [class.field-input--invalid]="isInvalid('name')"
+          />
+          @if (isInvalid('name')) {
+            <small class="field-error">Veuillez saisir votre nom complet.</small>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="email" class="field-label">EMAIL PROFESSIONNEL</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="nom@entreprise.ma"
+            autocomplete="email"
+            class="field-input"
+            [class.field-input--invalid]="isInvalid('email')"
+          />
+          @if (isInvalid('email')) {
+            <small class="field-error">Veuillez saisir une adresse email valide.</small>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="password" class="field-label">MOT DE PASSE</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="Minimum 8 caractères"
+            autocomplete="new-password"
+            class="field-input"
+            [class.field-input--invalid]="isInvalid('password')"
+          />
+          @if (isInvalid('password')) {
+            <small class="field-error">Le mot de passe doit contenir au moins 8 caractères.</small>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="confirmPassword" class="field-label">CONFIRMER LE MOT DE PASSE</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            formControlName="confirmPassword"
+            placeholder="••••••••••••"
+            autocomplete="new-password"
+            class="field-input"
+            [class.field-input--invalid]="isPasswordMismatch()"
+          />
+          @if (isPasswordMismatch()) {
+            <small class="field-error">Les mots de passe ne correspondent pas.</small>
+          }
+        </div>
+
+        <label class="remember-row">
+          <input
+            type="checkbox"
+            formControlName="acceptTerms"
+            class="remember-checkbox"
+          />
+          <span>J'accepte les conditions d'utilisation</span>
+        </label>
+        @if (isInvalid('acceptTerms')) {
+          <small class="field-error">Veuillez accepter les conditions d'utilisation.</small>
+        }
+
+        @if (infoMessage) {
+          <div class="alert-info">{{ infoMessage }}</div>
+        }
+
+        @if (errorMessage) {
+          <div class="alert-error">{{ errorMessage }}</div>
+        }
+
+        <button
+          type="submit"
+          class="btn-submit"
+          [disabled]="isLoading"
+        >
+          {{ isLoading ? 'Création en cours...' : "S'inscrire" }}
+        </button>
+
+        <p class="auth-footer-text">
+          Vous avez déjà un compte ?
+          <a routerLink="/login" class="auth-link">Se connecter</a>
+        </p>
+      </form>
+    </section>
+  </main>
+</div>

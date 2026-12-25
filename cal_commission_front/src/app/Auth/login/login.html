@@ -1,0 +1,103 @@
+<div class="auth-page">
+  <aside class="auth-visual" aria-hidden="true">
+    <div class="auth-brand">
+      <img
+        src="/images/calcul-commercial-logo.webp"
+        alt="CalculCommercial"
+        class="auth-brand__logo"
+      />
+      <span class="auth-brand__text">CalculCommercial</span>
+    </div>
+
+    <img
+      src="/images/login-illustration.jpg.webp"
+      alt="CalculCommercial - Gestion intelligente des commissions"
+      class="auth-visual__img"
+    />
+  </aside>
+
+  <main class="auth-panel">
+    <section class="auth-card">
+      <header class="auth-header">
+        <h1 class="auth-title">Bienvenue !</h1>
+        <p class="auth-subtitle">
+          Connectez-vous à votre espace de suivi des commissions
+        </p>
+      </header>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+        <div class="field-group">
+          <label for="identifier" class="field-label">IDENTIFIANT OU EMAIL</label>
+          <input
+            id="identifier"
+            type="text"
+            formControlName="identifier"
+            placeholder="nom@entreprise.ma"
+            autocomplete="username"
+            class="field-input"
+            [class.field-input--invalid]="isInvalid('identifier')"
+          />
+          @if (isInvalid('identifier')) {
+            <small class="field-error">Veuillez saisir votre identifiant ou email.</small>
+          }
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="password" class="field-label">MOT DE PASSE</label>
+            <button
+              type="button"
+              class="forgot-link"
+              (click)="onForgotPassword()"
+            >
+              Mot de passe oublié ?
+            </button>
+          </div>
+
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="••••••••••••"
+            autocomplete="current-password"
+            class="field-input"
+            [class.field-input--invalid]="isInvalid('password')"
+          />
+          @if (isInvalid('password')) {
+            <small class="field-error">Veuillez saisir votre mot de passe.</small>
+          }
+        </div>
+
+        <label class="remember-row">
+          <input
+            type="checkbox"
+            formControlName="rememberMe"
+            class="remember-checkbox"
+          />
+          <span>Se souvenir de moi</span>
+        </label>
+
+        @if (infoMessage) {
+          <div class="alert-info">{{ infoMessage }}</div>
+        }
+
+        @if (errorMessage) {
+          <div class="alert-error">{{ errorMessage }}</div>
+        }
+
+        <button
+          type="submit"
+          class="btn-submit"
+          [disabled]="isLoading"
+        >
+          {{ isLoading ? 'Connexion en cours...' : 'Se connecter' }}
+        </button>
+         <p class="auth-footer-text">
+          Vous n'avez pas de compte ?
+          <a routerLink="/register" class="auth-link">S'inscrire</a>
+          
+        </p>
+      </form>
+    </section>
+  </main>
+</div>

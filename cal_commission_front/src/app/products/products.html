@@ -1,0 +1,196 @@
+<section class="products-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Produits &amp; marges</h1>
+      <p class="page-subtitle">
+        Paramétrez les références, prix HT, marges, niveaux de rotation et taux de commission.
+      </p>
+    </div>
+
+    <button type="button" class="btn-secondary" (click)="loadProducts()" [disabled]="isLoading()">
+      Actualiser
+    </button>
+  </header>
+
+  @if (successMessage()) {
+    <div class="alert-success">{{ successMessage() }}</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert-error">{{ errorMessage() }}</div>
+  }
+
+  <!-- Formulaire Création / Modification -->
+  <section class="panel-card">
+    <div class="panel-top">
+      <h2 class="panel-title">
+        {{ editingId() ? 'Modifier le produit' : 'Ajouter un produit' }}
+      </h2>
+      @if (editingId()) {
+        <button type="button" class="btn-ghost-sm" (click)="cancelEdit()">Annuler édition</button>
+      }
+    </div>
+
+    <form [formGroup]="productForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="sku">Référence (SKU)</label>
+          <input id="sku" type="text" formControlName="sku" placeholder="ex: SKU-PRO-03" />
+        </div>
+
+        <div class="form-field">
+          <label for="name">Désignation produit</label>
+          <input id="name" type="text" formControlName="name" placeholder="Nom du produit ou service" />
+        </div>
+
+        <div class="form-field">
+          <label for="product_family_id">Famille</label>
+          <select id="product_family_id" formControlName="product_family_id">
+            <option value="">Aucune famille</option>
+            @for (fam of families(); track fam.id) {
+              <option [value]="fam.id">{{ fam.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="reference_price_ht">Prix de vente HT (DH)</label>
+          <input id="reference_price_ht" type="number" step="0.01" min="0" formControlName="reference_price_ht" />
+        </div>
+
+        <div class="form-field">
+          <label for="reference_cost_ht">Coût de revient HT (DH)</label>
+          <input id="reference_cost_ht" type="number" step="0.01" min="0" formControlName="reference_cost_ht" />
+        </div>
+
+        <div class="form-field">
+          <label for="rotation_level">Rotation</label>
+          <select id="rotation_level" formControlName="rotation_level">
+            <option value="high">Forte rotation</option>
+            <option value="medium">Rotation moyenne</option>
+            <option value="low">Faible rotation</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="margin_level">Niveau de marge</label>
+          <select id="margin_level" formControlName="margin_level">
+            <option value="high">Forte marge</option>
+            <option value="medium">Marge moyenne</option>
+            <option value="low">Faible marge</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="default_commission_rate">Taux commission (%)</label>
+          <input
+            id="default_commission_rate"
+            type="number"
+            step="0.01"
+            min="0"
+            max="100"
+            formControlName="default_commission_rate"
+          />
+        </div>
+
+        <div class="form-field margin-preview">
+          <span class="preview-label">Marge unitaire estimée</span>
+          <strong class="preview-value">
+            {{ marginPreviewAmount() | number: '1.2-2' }} DH ({{ marginPreviewPercent() }}%)
+          </strong>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <label class="checkbox-inline">
+          <input type="checkbox" formControlName="is_active" />
+          <span>Produit actif</span>
+        </label>
+
+        <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Enregistrement...' : editingId() ? 'Mettre à jour' : 'Enregistrer le produit' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Liste & Filtres -->
+  <section class="panel-card">
+    <div class="panel-top">
+      <h2 class="panel-title">Catalogue des produits</h2>
+
+      <div class="filters-row">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="loadProducts()"
+          placeholder="Rechercher SKU ou nom..."
+        />
+
+        <select [(ngModel)]="filterRotation" (change)="loadProducts()">
+          <option value="">Toutes rotations</option>
+          <option value="high">Forte</option>
+          <option value="medium">Moyenne</option>
+          <option value="low">Faible</option>
+        </select>
+
+        <select [(ngModel)]="filterMargin" (change)="loadProducts()">
+          <option value="">Toutes marges</option>
+          <option value="high">Forte</option>
+          <option value="medium">Moyenne</option>
+          <option value="low">Faible</option>
+        </select>
+      </div>
+    </div>
+
+    @if (products().length) {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Produit</th>
+              <th>Famille</th>
+              <th>Prix HT</th>
+              <th>Coût HT</th>
+              <th>Marge</th>
+              <th>Rotation</th>
+              <th>Marge niv.</th>
+              <th>Taux</th>
+              <th>État</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (prod of products(); track prod.id) {
+              <tr>
+                <td class="cell-strong">{{ prod.sku }}</td>
+                <td>{{ prod.name }}</td>
+                <td>{{ prod.family?.name || '—' }}</td>
+                <td>{{ prod.reference_price_ht | number: '1.2-2' }} DH</td>
+                <td>{{ prod.reference_cost_ht | number: '1.2-2' }} DH</td>
+                <td class="cell-margin">
+                  {{ getMarginAmount(prod) | number: '1.2-2' }} DH ({{ getMarginPercent(prod) }}%)
+                </td>
+                <td><span class="badge-pill">{{ levelLabel(prod.rotation_level) }}</span></td>
+                <td><span class="badge-pill badge-blue">{{ levelLabel(prod.margin_level) }}</span></td>
+                <td class="cell-strong">{{ prod.default_commission_rate }}%</td>
+                <td>
+                  <span class="status-badge" [class.is-inactive]="!prod.is_active">
+                    {{ prod.is_active ? 'Actif' : 'Inactif' }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" class="btn-edit-sm" (click)="startEdit(prod)">Modifier</button>
+                  <button type="button" class="btn-del-sm" (click)="deleteProduct(prod.id)">Supprimer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty-state">Aucun produit enregistré.</p>
+    }
+  </section>
+</section>

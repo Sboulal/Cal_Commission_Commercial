@@ -1,0 +1,11 @@
+<!-- app-shell.component.html -->
+<div class="app-shell">
+  <app-sidebarmenu
+    [userRole]="currentUser?.role || 'commercial'"
+    [userName]="currentUser?.name || 'Utilisateur'"
+  />
+
+  <main class="app-main">
+    <router-outlet />
+  </main>
+</div>

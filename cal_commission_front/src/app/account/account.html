@@ -1,0 +1,120 @@
+<section class="account-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Mon compte</h1>
+      <p class="page-subtitle">
+        Consultez votre rôle, mettez à jour vos informations personnelles et changez votre mot de passe.
+      </p>
+    </div>
+
+    <button type="button" class="btn-secondary" (click)="loadAccount()" [disabled]="isLoading()">
+      Actualiser
+    </button>
+  </header>
+
+  @if (successMessage()) {
+    <div class="alert-success">{{ successMessage() }}</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert-error">{{ errorMessage() }}</div>
+  }
+
+  @if (profile(); as p) {
+    <!-- Carte identité & accès -->
+    <section class="panel-card identity-card">
+      <div class="identity-main">
+        <div class="avatar-lg">{{ (p.name || 'U').charAt(0).toUpperCase() }}</div>
+        <div>
+          <h2 class="identity-name">{{ p.name }}</h2>
+          <p class="identity-email">{{ p.email }}</p>
+          <div class="badges-row">
+            <span class="role-badge">
+              {{ p.role === 'admin' ? 'Direction / Admin' : 'Commercial' }}
+            </span>
+            <span class="status-badge" [class.is-inactive]="!p.is_active">
+              {{ p.is_active ? 'Compte actif' : 'Compte inactif' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      @if (p.salesperson; as sp) {
+        <div class="sp-box">
+          <span class="sp-title">Fiche commerciale liée</span>
+          <div class="sp-grid">
+            <div>
+              <small>Code</small>
+              <strong>{{ sp.code || '—' }}</strong>
+            </div>
+            <div>
+              <small>Téléphone</small>
+              <strong>{{ sp.phone || '—' }}</strong>
+            </div>
+            <div>
+              <small>Date d'entrée</small>
+              <strong>{{ sp.hired_at || '—' }}</strong>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+  }
+
+  <div class="forms-grid">
+    <!-- Informations personnelles -->
+    <section class="panel-card">
+      <h2 class="panel-title">Informations personnelles</h2>
+
+      <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" novalidate>
+        <div class="stack-fields">
+          <div class="form-field">
+            <label for="acc_name">Nom complet</label>
+            <input id="acc_name" type="text" formControlName="name" />
+          </div>
+
+          <div class="form-field">
+            <label for="acc_email">Adresse e-mail</label>
+            <input id="acc_email" type="email" formControlName="email" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" [disabled]="isSavingProfile()">
+            {{ isSavingProfile() ? 'Enregistrement...' : 'Enregistrer le profil' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Sécurité / Mot de passe -->
+    <section class="panel-card">
+      <h2 class="panel-title">Changer le mot de passe</h2>
+
+      <form [formGroup]="passwordForm" (ngSubmit)="onSavePassword()" novalidate>
+        <div class="stack-fields">
+          <div class="form-field">
+            <label for="current_password">Mot de passe actuel</label>
+            <input id="current_password" type="password" formControlName="current_password" />
+          </div>
+
+          <div class="form-field">
+            <label for="new_password">Nouveau mot de passe</label>
+            <input id="new_password" type="password" formControlName="password" />
+          </div>
+
+          <div class="form-field">
+            <label for="password_confirmation">Confirmer le mot de passe</label>
+            <input id="password_confirmation" type="password" formControlName="password_confirmation" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" [disabled]="isSavingPassword()">
+            {{ isSavingPassword() ? 'Mise à jour...' : 'Mettre à jour le mot de passe' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</section>
